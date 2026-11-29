@@ -209,6 +209,30 @@ public class PaymentService {
 
         paymentMetadataRepository.save(metadata);
 
+        // Prepare pending registration email recipients.
+        List<PendingRegistrationEmail> recipients = new ArrayList<>();
+
+        // Team leader
+        recipients.add(new PendingRegistrationEmail(
+                leader.getName(),
+                leader.getEmail()
+        ));
+
+        // All selected team members
+        for (User member : selectedUsers) {
+            recipients.add(new PendingRegistrationEmail(
+                    member.getName(),
+                    member.getEmail()
+            ));
+        }
+
+        // Send emails only after the database transaction commits.
+        schedulePendingRegistrationEmails(
+                recipients,
+                event,
+                teamName
+        );
+
         return registration;
     }
 
@@ -1048,7 +1072,54 @@ public class PaymentService {
         return ticketRepository.save(ticket);
     }
 
+
+
     // ==========================================
+    // ==========================================
+    // SEND PENDING REGISTRATION EMAILS AFTER COMMIT
+    // ==========================================
+    private void schedulePendingRegistrationEmails(
+            List<PendingRegistrationEmail> recipients,
+            Event event,
+            String teamName
+    ) {
+
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            throw new IllegalStateException(
+                    "No active transaction synchronization"
+            );
+        }
+
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+
+                    @Override
+                    public void afterCommit() {
+
+                        for (PendingRegistrationEmail recipient : recipients) {
+                            try {
+                                emailService.sendPendingRegistrationEmail(
+                                        recipient.name(),
+                                        recipient.email(),
+                                        event.getEventName(),
+                                        event.getEventDate().toString(),
+                                        teamName
+                                );
+
+                            } catch (Exception exception) {
+                                LOGGER.log(
+                                        Level.SEVERE,
+                                        "Failed to send pending registration email to "
+                                                + recipient.email(),
+                                        exception
+                                );
+                            }
+                        }
+                    }
+                }
+        );
+    }
+
     // 9. SEND HALL TICKET EMAILS AFTER COMMIT
     // ==========================================
     private void scheduleRegistrationEmails(
@@ -1109,6 +1180,10 @@ public class PaymentService {
             String ticketCode
     ) {}
 
+    private record PendingRegistrationEmail(
+            String name,
+            String email
+    ) {}
 
     private String normalizeIndianPhoneNumber(String phoneNumber) {
         if (phoneNumber == null) {
@@ -1123,5 +1198,7 @@ public class PaymentService {
 
         return normalized;
     }
+
+
 
 }

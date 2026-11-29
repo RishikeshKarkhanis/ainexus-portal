@@ -34,10 +34,19 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(
+    public ResponseEntity<LoginOtpResponse> login(
             @Valid @RequestBody LoginRequest request
     ) {
-        LoginResponse response = authService.login(request);
+        LoginOtpResponse response = authService.login(request);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/verify-login-otp")
+    public ResponseEntity<LoginResponse> verifyLoginOtp(
+            @Valid @RequestBody VerifyLoginOtpRequest request
+    ) {
+        LoginResponse response = authService.verifyLoginOtp(request);
 
         return ResponseEntity.ok(response);
     }

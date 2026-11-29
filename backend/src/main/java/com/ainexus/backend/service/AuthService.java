@@ -4,8 +4,12 @@ import com.ainexus.backend.dto.request.LoginRequest;
 import com.ainexus.backend.dto.request.RegisterRequest;
 import com.ainexus.backend.dto.response.LoginResponse;
 import com.ainexus.backend.dto.response.RegisterResponse;
+import com.ainexus.backend.dto.request.VerifyLoginOtpRequest;
+import com.ainexus.backend.dto.response.LoginOtpResponse;
 import com.ainexus.backend.entity.User;
 import com.ainexus.backend.repository.UserRepository;
+
+import lombok.extern.slf4j.Slf4j;
 
 import lombok.RequiredArgsConstructor;
 
@@ -17,12 +21,15 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.Locale;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final LoginOtpService loginOtpService;
+    private final EmailService emailService;
 
     public RegisterResponse register(RegisterRequest request) {
 
@@ -92,6 +99,19 @@ public class AuthService {
 
         User savedUser = userRepository.save(user);
 
+        try {
+            emailService.sendWelcomeEmail(
+                    savedUser.getName(),
+                    savedUser.getEmail()
+            );
+        } catch (Exception e) {
+            log.warn(
+                    "Account created, but welcome email could not be sent to {}",
+                    savedUser.getEmail(),
+                    e
+            );
+        }
+
         return new RegisterResponse(
                 savedUser.getUserId(),
                 savedUser.getName(),
@@ -100,20 +120,19 @@ public class AuthService {
         );
     }
 
-    public LoginResponse login(LoginRequest request) {
+    public LoginOtpResponse login(LoginRequest request) {
 
         String email = request.getEmail()
                 .trim()
                 .toLowerCase(Locale.ROOT);
 
-        // Find user by email
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED,
                         "Invalid email or password"
                 ));
 
-        // Verify password
+        // Verify password first
         if (!passwordEncoder.matches(
                 request.getPassword(),
                 user.getPasswordHash()
@@ -124,10 +143,40 @@ public class AuthService {
             );
         }
 
-        // Generate JWT
+        // Password is correct. Generate and send login OTP.
+        loginOtpService.generateAndSendOtp(user);
+
+        // Do NOT generate JWT here.
+        return new LoginOtpResponse(
+                user.getEmail(),
+                "OTP sent successfully. Please verify to continue.",
+                300
+        );
+    }
+
+    public LoginResponse verifyLoginOtp(
+            VerifyLoginOtpRequest request
+    ) {
+
+        String email = request.getEmail()
+                .trim()
+                .toLowerCase(Locale.ROOT);
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Invalid or expired OTP."
+                ));
+
+        // Verify OTP
+        loginOtpService.verifyOtp(
+                user.getUserId(),
+                request.getOtp()
+        );
+
+        // Only now generate JWT
         String token = jwtService.generateToken(user.getEmail());
 
-        // Return login response
         return new LoginResponse(
                 token,
                 "Bearer",

@@ -7,12 +7,13 @@ import { apiRequest } from "../lib/api";
 
 export default function Auth() {
   const navigate = useNavigate();
-  const { login, register } = useAuth();
+  const { login, verifyLogin, register } = useAuth();
 
   const [mode, setMode] = useState("login");
   const [isAcropolisStudent, setIsAcropolisStudent] = useState(false);
   const [isLight, setIsLight] = useState(false);
   const [recoveryStep, setRecoveryStep] = useState("email");
+  const [loginStep, setLoginStep] = useState("credentials");
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -46,7 +47,7 @@ export default function Auth() {
     setStatus("idle");
     setMessage("");
     setResetToken("");
-
+    setLoginStep("credentials");
     setShowPassword(false);
     setShowConfirmPassword(false);
   };
@@ -123,13 +124,30 @@ export default function Auth() {
 
     try {
       if (mode === "login") {
-        await login({
-          email: formData.email,
-          password: formData.password,
-        });
+        if (loginStep === "credentials") {
+          const data = await login({
+            email: formData.email.trim(),
+            password: formData.password,
+          });
 
-        navigate("/");
-        return;
+          setLoginStep("otp");
+          setFormData((prev) => ({
+            ...prev,
+            password: "",
+            otp: "",
+          }));
+
+          setStatus("success");
+          setMessage(data.message || "OTP sent to your registered email.");
+          return;
+        }
+
+        if (loginStep === "otp") {
+          await verifyLogin(formData.email.trim(), formData.otp);
+
+          navigate("/");
+          return;
+        }
       }
 
       if (mode === "register") {
@@ -220,10 +238,12 @@ export default function Auth() {
 
   const isLoading = status === "loading";
 
-  const title = isLogin ? "Sign in to your account." : isRegister ? "Create your account." : recoveryStep === "email" ? "Forgot your password?" : recoveryStep === "otp" ? "Verify your email." : recoveryStep === "reset" ? "Create a new password." : "Password changed!";
+  const title = isLogin ? (loginStep === "otp" ? "Verify your identity." : "Sign in to your account.") : isRegister ? "Create your account." : recoveryStep === "email" ? "Forgot your password?" : recoveryStep === "otp" ? "Verify your email." : recoveryStep === "reset" ? "Create a new password." : "Password changed!";
 
   const description = isLogin
-    ? "Access your events, registrations and AI Nexus profile."
+    ? loginStep === "otp"
+      ? `We've sent a 6-digit login verification code to ${formData.email}.`
+      : "Access your events, registrations and AI Nexus profile."
     : isRegister
       ? "Create an account to participate in AI Nexus events and activities."
       : recoveryStep === "email"
@@ -234,7 +254,7 @@ export default function Auth() {
             ? "Your email has been verified. Choose a strong new password."
             : "Your account password has been updated successfully.";
 
-  const submitLabel = isLogin ? "Sign In" : isRegister ? "Create Account" : recoveryStep === "email" ? "Send OTP" : recoveryStep === "otp" ? "Verify OTP" : "Reset Password";
+  const submitLabel = isLogin ? (loginStep === "otp" ? "Verify & Sign In" : "Continue") : isRegister ? "Create Account" : recoveryStep === "email" ? "Send OTP" : recoveryStep === "otp" ? "Verify OTP" : "Reset Password";
 
   return (
     <div style={{ fontFamily: "'Playfair Display', Georgia, serif" }} className={`auth-shell starfield relative min-h-screen overflow-hidden px-5 py-6 sm:px-8 lg:px-12 ${isLight ? "light-theme" : "bg-[#00001F] text-[#E8E5DF]"}`}>
@@ -395,7 +415,7 @@ export default function Auth() {
                   <label className="mb-2 block text-xs tracking-[0.12em] text-[#AEBBD0]">Email Address</label>
                   <div className="relative">
                     <Mail size={18} className="absolute left-0 top-1/2 -translate-y-1/2 text-[#6F91D8]" />
-                    <input type="email" name="email" value={formData.email} onChange={updateField} placeholder="you@example.com" autoComplete="email" required readOnly={isForgot && recoveryStep !== "email"} className={`${inputClass} ${isForgot && recoveryStep !== "email" ? "cursor-not-allowed opacity-60" : ""}`} />
+                    <input type="email" name="email" value={formData.email} onChange={updateField} placeholder="you@example.com" autoComplete="email" required readOnly={(isForgot && recoveryStep !== "email") || (isLogin && loginStep === "otp")} className={`${inputClass} ${isForgot && recoveryStep !== "email" ? "cursor-not-allowed opacity-60" : ""}`} />
                   </div>
                 </div>
               )}
@@ -459,7 +479,40 @@ export default function Auth() {
                 </div>
               )}
 
-              {(!isForgot || recoveryStep === "reset") && recoveryStep !== "success" && (
+              {isLogin && loginStep === "otp" && (
+                <div>
+                  <label className="mb-2 block text-xs tracking-[0.12em] text-[#AEBBD0]">Login Verification Code</label>
+
+                  <div className="relative">
+                    <ShieldCheck size={18} className="absolute left-0 top-1/2 -translate-y-1/2 text-[#6F91D8]" />
+
+                    <input
+                      type="text"
+                      name="otp"
+                      value={formData.otp}
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/\D/g, "").slice(0, 6);
+
+                        setFormData((prev) => ({
+                          ...prev,
+                          otp: value,
+                        }));
+                      }}
+                      placeholder="Enter 6-digit OTP"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      pattern="[0-9]{6}"
+                      required
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <p className="mt-3 text-xs text-[#8B929F]">Check your registered email. The OTP is valid for 5 minutes.</p>
+                </div>
+              )}
+
+              {(!isForgot || recoveryStep === "reset") && recoveryStep !== "success" && (!isLogin || loginStep === "credentials") && (
                 <div>
                   <div className="mb-2 flex items-center justify-between">
                     <label className="block text-xs tracking-[0.12em] text-[#AEBBD0]">{isForgot ? "New Password" : "Password"}</label>

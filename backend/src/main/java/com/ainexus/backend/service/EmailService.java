@@ -249,4 +249,123 @@ public class EmailService {
 
         mailSender.send(message);
     }
+
+
+    public void sendLoginOtp(String recipientEmail, String otp) {
+
+        SimpleMailMessage message = new SimpleMailMessage();
+
+        message.setFrom(fromEmail);
+        message.setTo(recipientEmail);
+
+        message.setSubject("AI Nexus Portal - Login Verification OTP");
+
+        message.setText(
+                "Hello,\n\n" +
+                        "A login attempt was made for your AI Nexus Portal account.\n\n" +
+                        "Your login verification OTP is:\n\n" +
+                        otp + "\n\n" +
+                        "This OTP is valid for 5 minutes.\n\n" +
+                        "Do not share this OTP with anyone.\n\n" +
+                        "If you did not initiate this login, please ignore this email " +
+                        "and consider changing your password.\n\n" +
+                        "Regards,\n" +
+                        "AI Nexus Club"
+        );
+
+        mailSender.send(message);
+    }
+
+
+    public void sendWelcomeEmail(String recipientName, String recipientEmail) {
+
+        SimpleMailMessage message = new SimpleMailMessage();
+
+        message.setFrom(fromEmail);
+        message.setTo(recipientEmail);
+
+        message.setSubject("Welcome to AI Nexus Club! 🚀");
+
+        message.setText(
+                "Hello " + recipientName + "!\n\n" +
+
+                        "WELCOME TO AI NEXUS CLUB!!! 🎉\n\n" +
+
+                        "We're thrilled to have you on board!\n\n" +
+
+                        "Your AI Nexus account has been successfully created. " +
+                        "You are now part of a community passionate about " +
+                        "Artificial Intelligence, Machine Learning, innovation, " +
+                        "and technology.\n\n" +
+
+                        "Here's what you can look forward to:\n\n" +
+                        "• Explore upcoming technical events and hackathons.\n" +
+                        "• Participate in exciting competitions.\n" +
+                        "• Connect with fellow tech enthusiasts.\n" +
+                        "• Be a part of the AI-driven innovation ecosystem.\n\n" +
+
+                        "Stay curious. Keep building. Keep innovating!\n\n" +
+
+                        "Once again, welcome aboard!\n\n" +
+
+                        "Regards,\n" +
+                        "AI Nexus Club\n" +
+                        "Acropolis Institute of Technology and Research"
+        );
+
+        mailSender.send(message);
+    }
+
+
+    public void sendPendingRegistrationEmail(
+            String recipientName,
+            String recipientEmail,
+            String eventName,
+            String eventDate,
+            String teamName
+    ) {
+        SimpleMailMessage message = new SimpleMailMessage();
+
+        message.setFrom(fromEmail);
+        message.setTo(recipientEmail);
+
+        message.setSubject(
+                "Registration Received - " + eventName + " | AI Nexus"
+        );
+
+        message.setText(
+                "Hello " + recipientName + ",\n\n" +
+
+                        "WELCOME TO AI NEXUS CLUB! 🎉\n\n" +
+
+                        "We've successfully received your registration.\n\n" +
+
+                        "Here are your registration details:\n\n" +
+
+                        "Event: " + eventName + "\n" +
+                        "Event Date: " + eventDate + "\n" +
+                        "Team Name: " + teamName + "\n\n" +
+
+                        "PAYMENT STATUS: UNDER VERIFICATION\n\n" +
+
+                        "Our team has received your payment details and " +
+                        "is currently reviewing your transaction.\n\n" +
+
+                        "You will receive another email with your hall ticket " +
+                        "once your payment has been successfully verified.\n\n" +
+
+                        "Please do not submit another registration while " +
+                        "your current registration is under verification.\n\n" +
+
+                        "Thank you for being part of AI Nexus Club!\n\n" +
+
+                        "Regards,\n" +
+                        "AI Nexus Club\n" +
+                        "Acropolis Institute of Technology and Research"
+        );
+
+        mailSender.send(message);
+    }
+
+
 }

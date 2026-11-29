@@ -9,13 +9,22 @@ export async function registerUser(userData) {
 }
 
 // Login an existing user
+// Step 1: Validate credentials and request login OTP
 export async function loginUser(credentials) {
-  const data = await apiRequest("/api/auth/login", {
+  return apiRequest("/api/auth/login", {
     method: "POST",
     body: JSON.stringify(credentials),
   });
+}
 
-  // Save authentication details
+// Step 2: Verify login OTP and save authentication details
+export async function verifyLoginOtp(email, otp) {
+  const data = await apiRequest("/api/auth/verify-login-otp", {
+    method: "POST",
+    body: JSON.stringify({ email, otp }),
+  });
+
+  // Save token ONLY after successful OTP verification
   localStorage.setItem("authToken", data.token);
 
   const userData = {
