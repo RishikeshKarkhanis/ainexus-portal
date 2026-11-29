@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeft, UserRound, Mail, ShieldCheck, LogOut, CalendarDays, Users, IndianRupee } from "lucide-react";
+import { ArrowLeft, UserRound, Mail, ShieldCheck, LogOut, CalendarDays, Users, IndianRupee, Clock, XCircle, MessageCircle } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
 import { getMyRegisteredEvents } from "../services/events";
@@ -170,7 +170,7 @@ export default function Profile() {
                   <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#3B82D6]">ACTIVITY · 02</p>
                   <h3 className="mt-2 text-xl font-medium text-[#E8E5DF]">My Registered Events</h3>
 
-                  <p className="mt-1 text-sm text-[#AEBBD0]">Events you've successfully registered for.</p>
+                  <p className="mt-1 text-sm text-[#AEBBD0]">Track your registrations and payment verification status.</p>
                 </div>
 
                 {!eventsLoading && !eventsError && (
@@ -238,17 +238,66 @@ export default function Profile() {
                         </div>
 
                         {/* Registration Status */}
+                        {/* Registration Status */}
                         <div className="mt-4 border-t border-[#3B82D6]/20 pt-3">
-                          <span className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-300">
-                            <ShieldCheck size={14} />
-                            Registration Confirmed
-                          </span>
+                          {event.paymentStatus === "VERIFIED" ? (
+                            <span className="inline-flex items-center gap-2 border border-emerald-400/20 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300">
+                              <ShieldCheck size={14} />
+                              Registration Confirmed
+                            </span>
+                          ) : event.paymentStatus === "PENDING" || event.paymentStatus === "UNVERIFIED" ? (
+                            <span className="inline-flex items-center gap-2 border border-yellow-400/20 bg-yellow-500/10 px-3 py-2 text-xs font-semibold text-yellow-300">
+                              <Clock size={14} />
+                              Payment Under Verification
+                            </span>
+                          ) : event.paymentStatus === "REJECTED" ? (
+                            <span className="inline-flex items-center gap-2 border border-red-400/20 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-300">
+                              <XCircle size={14} />
+                              Payment Rejected
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-2 border border-[#3B82D6]/20 bg-[#3B82D6]/10 px-3 py-2 text-xs font-semibold text-[#AEBBD0]">
+                              <Clock size={14} />
+                              Registration Processing
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
               )}
+            </div>
+
+            {/* Support & Assistance */}
+            <div className="border-t border-[#3B82D6]/20 pt-6">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#3B82D6]">SUPPORT · 03</p>
+
+              <h3 className="mt-2 text-xl font-medium text-[#E8E5DF]">Need Help?</h3>
+
+              <p className="mt-2 text-sm leading-6 text-[#AEBBD0]">For any issues, queries, payment-related concerns, or registration assistance, feel free to drop us a message on WhatsApp.</p>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <a href="https://wa.me/917999756193" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 border border-emerald-400/20 bg-emerald-500/5 p-4 transition hover:border-emerald-400/50 hover:bg-emerald-500/10">
+                  <div className="flex h-10 w-10 items-center justify-center bg-emerald-500/10 text-emerald-400">
+                    <MessageCircle size={20} />
+                  </div>
+                  <div>
+                    <p className="text-xs text-[#8B929F]">WhatsApp Support</p>
+                    <p className="mt-1 text-sm font-semibold text-[#E8E5DF]">+91 79997 56193</p>
+                  </div>
+                </a>
+
+                <a href="https://wa.me/916264005916" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 border border-emerald-400/20 bg-emerald-500/5 p-4 transition hover:border-emerald-400/50 hover:bg-emerald-500/10">
+                  <div className="flex h-10 w-10 items-center justify-center bg-emerald-500/10 text-emerald-400">
+                    <MessageCircle size={20} />
+                  </div>
+                  <div>
+                    <p className="text-xs text-[#8B929F]">WhatsApp Support</p>
+                    <p className="mt-1 text-sm font-semibold text-[#E8E5DF]">+91 62640 05916</p>
+                  </div>
+                </a>
+              </div>
             </div>
 
             {/* Account Actions */}

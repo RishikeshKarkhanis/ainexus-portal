@@ -178,7 +178,12 @@ public class SupabaseStorageService {
                 .toBodilessEntity();
     }
 
+
     public void deleteImage(String filePath) {
+        if (filePath == null || filePath.isBlank()) {
+            return;
+        }
+
         String encodedPath = UriUtils.encodePath(
                 filePath,
                 StandardCharsets.UTF_8
@@ -193,7 +198,9 @@ public class SupabaseStorageService {
         restClient.delete()
                 .uri(deleteUrl)
                 .header("apikey", secretKey)
+                .header("Authorization", "Bearer " + serviceRoleKey)
                 .retrieve()
                 .toBodilessEntity();
     }
+
 }

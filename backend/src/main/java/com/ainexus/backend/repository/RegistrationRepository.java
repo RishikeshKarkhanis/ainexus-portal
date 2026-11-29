@@ -10,6 +10,7 @@ import java.util.UUID;
 public interface RegistrationRepository extends JpaRepository<Registration, UUID> {
 
     List<Registration> findAllByEventId(UUID eventId);
+    List<Registration> findAllByTeamIdIn(List<UUID> teamIds);
 
     Optional<Registration> findByTeamId(UUID teamId);
 

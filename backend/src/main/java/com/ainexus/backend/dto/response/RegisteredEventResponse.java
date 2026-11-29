@@ -12,5 +12,6 @@ public record RegisteredEventResponse(
         Integer registrationFee,
         String thumbnailPath,
         LocalDateTime registrationDate,
-        String teamName
+        String teamName,
+        String paymentStatus
 ) {}
