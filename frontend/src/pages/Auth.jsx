@@ -243,9 +243,9 @@ export default function Auth() {
   const description = isLogin
     ? loginStep === "otp"
       ? `We've sent a 6-digit login verification code to ${formData.email}.`
-      : "Access your events, registrations and AI Nexus profile."
+      : "Access your events, registrations and AI Nexus Club profile."
     : isRegister
-      ? "Create an account to participate in AI Nexus events and activities."
+      ? "Create an account to participate in AI Nexus Club events and activities."
       : recoveryStep === "email"
         ? "Enter your registered email address to recover your account."
         : recoveryStep === "otp"
@@ -338,8 +338,8 @@ export default function Auth() {
             <img src="\icons\favicon.ico" alt="" />
           </span>
           <span className="flex flex-col">
-            <span className="text-lg font-semibold tracking-[0.24em] text-[#E8E5DF]">AI NEXUS</span>
-            <span className="mt-1 text-[10px] tracking-[0.28em] text-[#AEBBD0]">ACROPOLIS INSTITUTE</span>
+            <span className="text-lg font-semibold tracking-[0.24em] text-[#E8E5DF]">AI NEXUS CLUB</span>
+            <span className="mt-1 text-[10px] tracking-[0.28em] text-[#AEBBD0]">ACROPOLIS INSTITUTE OF TECHNOLOGY & RESEARCH, INDORE</span>
           </span>
         </Link>
         <div className="flex items-center gap-4">
@@ -364,7 +364,7 @@ export default function Auth() {
             <span className="italic text-[#6F91D8]">shape here.</span>
           </h1>
           <p className="mt-7 max-w-lg text-2xl italic leading-snug text-[#AEBBD0]">A community built on curiosity, collaboration and technology.</p>
-          <p className="mt-7 max-w-md text-sm leading-8 text-[#AEBBD0]">Connect with fellow builders, take part in events and explore what you can create with AI Nexus.</p>
+          <p className="mt-7 max-w-md text-sm leading-8 text-[#AEBBD0]">Connect with fellow builders, take part in events and explore what you can create with AI Nexus Club.</p>
           <div className="auth-grid relative mt-12 h-52 max-w-lg overflow-hidden border border-[#3B82D6]/30 p-6">
             <div className="auth-orbit auth-orbit-outer absolute right-8 top-5 h-40 w-40 rounded-full" />
             <div className="auth-orbit absolute right-[4.25rem] top-[3.25rem] h-24 w-24 rounded-full" />
@@ -377,8 +377,8 @@ export default function Auth() {
 
         <section className="mx-auto w-full max-w-xl">
           <div className="mb-8 text-center lg:hidden">
-            <p className="text-xs tracking-[0.25em] text-[#3B82D6]">✦ &nbsp; ACROPOLIS INSTITUTE</p>
-            <h1 className="mt-4 text-5xl tracking-tight text-[#E8E5DF]">AI Nexus</h1>
+            <p className="text-xs tracking-[0.25em] text-[#3B82D6]">✦ &nbsp; ACROPOLIS INSTITUTE OF TECHNOLOGY & RESEARCH, INDORE</p>
+            <h1 className="mt-4 text-5xl tracking-tight text-[#E8E5DF]">AI Nexus Club</h1>
           </div>
 
           <div className="auth-card relative overflow-hidden p-6 sm:p-9">
@@ -604,7 +604,7 @@ export default function Auth() {
               )}
             </div>
           </div>
-          <p className="mt-7 text-center text-xs tracking-wide text-[#8B929F]">© {new Date().getFullYear()} AI Nexus · Acropolis Institute</p>
+          <p className="mt-7 text-center text-xs tracking-wide text-[#8B929F]">© {new Date().getFullYear()} AI Nexus Club · Acropolis Institute of Technology & Research, Indore</p>
         </section>
       </main>
     </div>
