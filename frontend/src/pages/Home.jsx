@@ -117,33 +117,6 @@ const activities = [
 
 const lifeAtNexusEvents = [
   {
-    id: "game-on-create-compete-conquer-2026",
-    eventName: "Game On: Create, Compete, Conquer 2026",
-    description: "An exciting gaming tournament for students to showcase their skills and compete against each other.",
-    images: [
-      {
-        src: "/events/game-on-create-compete-conquer-2026/1.png",
-        alt: "Participants at the gaming tournament",
-      },
-      {
-        src: "/events/game-on-create-compete-conquer-2026/2.png",
-        alt: "Students playing the games",
-      },
-      {
-        src: "/events/game-on-create-compete-conquer-2026/3.png",
-        alt: "Event participants posing for a group photo",
-      },
-      {
-        src: "/events/game-on-create-compete-conquer-2026/4.png",
-        alt: "Students celebrating their victories",
-      },
-      {
-        src: "/events/game-on-create-compete-conquer-2026/5.png",
-        alt: "Participants enjoying the gaming tournament",
-      },
-    ],
-  },
-  {
     id: "portfolio-sprint-2026",
     eventName: "Portfolio Sprint 2026",
     description: "A collaborative event to build and showcase student portfolios.",
@@ -167,6 +140,29 @@ const lifeAtNexusEvents = [
       {
         src: "/events/portfolio-sprint-2026/5.jpeg",
         alt: "Students enjoying the event",
+      },
+    ],
+  },
+  {
+    id: "game-on-create-compete-conquer-2026",
+    eventName: "Game On: Create, Compete, Conquer 2026",
+    description: "An exciting gaming tournament for students to showcase their skills and compete against each other.",
+    images: [
+      {
+        src: "/events/game-on-create-compete-conquer-2026/1.png",
+        alt: "Participants at the gaming tournament",
+      },
+      {
+        src: "/events/game-on-create-compete-conquer-2026/2.png",
+        alt: "Students playing the games",
+      },
+      {
+        src: "/events/game-on-create-compete-conquer-2026/3.png",
+        alt: "Event participants posing for a group photo",
+      },
+      {
+        src: "/events/game-on-create-compete-conquer-2026/4.png",
+        alt: "Students celebrating their victories",
       },
     ],
   },
